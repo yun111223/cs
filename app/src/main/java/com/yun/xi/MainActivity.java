@@ -10,7 +10,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * 云汐云科技 · QQ 互联 自定义分享卡片 演示页
+ * 云汐云科技 · QQ 互联 自定义分享卡片
  */
 public class MainActivity extends Activity {
 
@@ -39,25 +39,16 @@ public class MainActivity extends Activity {
         btnQq.setText("分享到 QQ（卡片）");
         btnQq.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                QqShare.shareWeb(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
-            }
-        });
-        root.addView(btnQq);
-
-        Button btnSdk = new Button(this);
-        btnSdk.setText("分享到 QQ（SDK 方式）");
-        btnSdk.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
                 QqShare.shareSdk(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
             }
         });
-        root.addView(btnSdk);
+        root.addView(btnQq);
 
         Button btnQzone = new Button(this);
         btnQzone.setText("分享到 QQ 空间");
         btnQzone.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                QqShare.shareQzone(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
+                QqShare.shareQzoneSdk(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
             }
         });
         root.addView(btnQzone);
