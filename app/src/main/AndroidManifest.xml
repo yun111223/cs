@@ -43,6 +43,7 @@
         <!-- QQ 互联 SDK：授权回调 Activity（scheme 必须是 tencent + AppID） -->
         <activity
             android:name="com.tencent.tauth.AuthActivity"
+            android:exported="true"
             android:launchMode="singleTask"
             android:noHistory="true">
             <intent-filter>
