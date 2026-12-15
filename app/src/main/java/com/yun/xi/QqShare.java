@@ -27,6 +27,10 @@ public final class QqShare {
      * 需要 app/libs/open_sdk*.jar
      */
     public static void shareSdk(Activity a, String title, String summary, String url, String imageUrl) {
+        if (!isHttp(url)) {
+            Toast.makeText(a, "链接必须 http:// 或 https:// 开头（不能是 yunxi:// 这种）", Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             Class<?> tencentClass = Class.forName("com.tencent.tauth.Tencent");
             // QQ SDK 隐私合规接口：用户同意后设为 true（不调用可能直接报错）
@@ -85,7 +89,68 @@ public final class QqShare {
         }
     }
 
-    /** QQ 空间分享：QzoneShare（结构化图文） */
+    /**
+     * QQ 音乐卡片：QQShare.SHARE_TO_QQ_TYPE_AUDIO = 2，多传一个 audioUrl（音频直链）
+     */
+    public static void shareMusicSdk(Activity a, String title, String summary, String url, String imageUrl, String audioUrl) {
+        if (!isHttp(url)) {
+            Toast.makeText(a, "链接必须 http:// 或 https:// 开头", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!isHttp(audioUrl)) {
+            Toast.makeText(a, "音频 URL 必须 http:// 或 https:// 开头", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            Class<?> tencentClass = Class.forName("com.tencent.tauth.Tencent");
+            try {
+                tencentClass.getMethod("setIsPermissionGranted", boolean.class).invoke(null, true);
+            } catch (Throwable ignore) {
+            }
+            Object tencent = tencentClass
+                    .getMethod("createInstance", String.class, android.content.Context.class)
+                    .invoke(null, APP_ID, a.getApplicationContext());
+
+            Bundle p = new Bundle();
+            p.putInt("req_type", 2);         // QQShare.SHARE_TO_QQ_TYPE_AUDIO = 2
+            p.putString("title", title);
+            p.putString("summary", summary);
+            p.putString("targetUrl", url);
+            p.putString("imageUrl", imageUrl);
+            p.putString("audioUrl", audioUrl); // QQShare.SHARE_TO_QQ_AUDIO_URL
+            p.putString("appName", APP_NAME);
+
+            final Activity act = a;
+            Class<?> listenerClass = Class.forName("com.tencent.tauth.IUiListener");
+            Object listener = Proxy.newProxyInstance(
+                    listenerClass.getClassLoader(),
+                    new Class<?>[]{listenerClass},
+                    new InvocationHandler() {
+                        public Object invoke(Object proxy, Method method, Object[] args) {
+                            String n = method.getName();
+                            if ("onComplete".equals(n)) {
+                                Toast.makeText(act, "分享成功", Toast.LENGTH_SHORT).show();
+                            } else if ("onError".equals(n)) {
+                                Toast.makeText(act, "分享失败: " + (args != null && args.length > 0 ? args[0] : ""), Toast.LENGTH_LONG).show();
+                            } else if ("onCancel".equals(n)) {
+                                Toast.makeText(act, "已取消分享", Toast.LENGTH_SHORT).show();
+                            }
+                            return null;
+                        }
+                    });
+
+            tencentClass.getMethod("shareToQQ", Activity.class, Bundle.class, listenerClass)
+                    .invoke(tencent, a, p, listener);
+        } catch (Throwable t) {
+            Toast.makeText(a, "SDK 分享异常: " + t, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static boolean isHttp(String s) {
+        return s != null && (s.startsWith("http://") || s.startsWith("https://"));
+    }
+
+    /** QQ 空间分享：QzoneShare（结构化图文） */    /** QQ 空间分享：QzoneShare（结构化图文） */
     public static void shareQzoneSdk(Activity a, String title, String summary, String url, String imageUrl) {
         try {
             Class<?> tencentClass = Class.forName("com.tencent.tauth.Tencent");
