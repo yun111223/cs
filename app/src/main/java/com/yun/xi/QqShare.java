@@ -117,7 +117,7 @@ public final class QqShare {
             p.putString("summary", summary);
             p.putString("targetUrl", url);
             p.putString("imageUrl", imageUrl);
-            p.putString("audioUrl", audioUrl); // QQShare.SHARE_TO_QQ_AUDIO_URL
+            p.putString("audio_url", audioUrl); // QQShare.SHARE_TO_QQ_AUDIO_URL
             p.putString("appName", APP_NAME);
 
             final Activity act = a;
