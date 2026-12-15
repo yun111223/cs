@@ -77,3 +77,20 @@ YunXiProject/
 现在 `mipmap-mdpi` 和 `mipmap-xxxhdpi` 里放的是同一张图（182×182）。
 标准做法是放 5 个密度：mdpi 48 / hdpi 72 / xhdpi 96 / xxhdpi 144 / xxxhdpi 192，
 需要的话按这个尺寸各导一张，分别放进对应目录即可。
+
+
+---
+
+## QQ 互联 · 自定义分享卡片（已接入）
+
+- **AppID**：`102818789`（写在 `QqShare.APP_ID`）
+- **AppKey 不要写进 App**（只放服务端；客户端分享只需要 AppID）
+- 界面：4 个输入框（标题 / 摘要 / 链接 / 图片 URL）+ 3 个按钮
+  - **分享到 QQ（卡片）** → 走 QQ 互联官方网页分享组件（不需要 SDK，直接出卡片预览）
+  - **分享到 QQ（SDK 方式）** → 需要把 QQ 互联官方 Android SDK 的 `open_sdk*.jar` 放到 `app/libs/`；没放会自动退回网页分享
+  - **分享到 QQ 空间**
+- Manifest 已加：
+  - `tencent102818789` scheme 的 `com.tencent.tauth.AuthActivity`
+  - `com.tencent.connect.common.AssistActivity`
+  - `<queries>` 三个 QQ 包名（Android 11+ 必须）
+  - `ACCESS_NETWORK_STATE` / `ACCESS_WIFI_STATE` 权限
