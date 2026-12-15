@@ -14,7 +14,7 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity {
 
-    private EditText etTitle, etSummary, etUrl, etImage;
+    private EditText etTitle, etSummary, etUrl, etImage, etAudio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,12 +34,18 @@ public class MainActivity extends Activity {
         etSummary = addField(root, "摘要", "来自云汐云科技的分享");
         etUrl = addField(root, "链接", "https://www.qq.com");
         etImage = addField(root, "图片 URL", "");
+        etAudio = addField(root, "音频 URL（填了就是音乐卡片）", "");
 
         Button btnQq = new Button(this);
         btnQq.setText("分享到 QQ（卡片）");
         btnQq.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                QqShare.shareSdk(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
+                String audio = text(etAudio);
+                if (audio.length() > 0) {
+                    QqShare.shareMusicSdk(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage), audio);
+                } else {
+                    QqShare.shareSdk(MainActivity.this, text(etTitle), text(etSummary), text(etUrl), text(etImage));
+                }
             }
         });
         root.addView(btnQq);
